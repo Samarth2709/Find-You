@@ -6,8 +6,13 @@ Implements the complete workflow as described in the project specification.
 
 import argparse
 import sys
-from recognition import FaceRecognitionSystem
-from configure import main as configure_main
+import os
+
+# Add src to path for imports
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
+from face_recognition import FaceRecognitionSystem
+from face_recognition.configure import main as configure_main
 
 
 def main():

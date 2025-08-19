@@ -34,44 +34,68 @@ A privacy-conscious facial recognition system that uses state-of-the-art deep le
 
 ## Installation
 
-1. Install dependencies:
+### Quick Start
 ```bash
+# Install dependencies
 pip install -r requirements.txt
+
+# Development installation
+make install-dev
 ```
 
-2. The InsightFace models will be downloaded automatically on first run.
+### Package Installation
+```bash
+# Production installation
+pip install .
+
+# Development installation
+pip install -e .
+```
 
 ## Usage
 
-### Quick Demo
+### Command Line Interface
 
-Run the interactive demo to test all features:
+After installation:
+```bash
+# Main application
+face-recognition
+
+# Configuration
+face-config
+```
+
+### Development Scripts
 
 ```bash
+# Interactive demo
+make demo
+# or
 python demo.py
+
+# Main application
+make run
+# or 
+python app.py
+
+# Configuration
+make config
+# or
+python configure.py
 ```
 
 ### Testing
 
-Run the test suite to verify installation:
-
 ```bash
-python test_system.py
-```
+# Quick test
+make test
 
-### Module Testing
+# Comprehensive testing
+make test-all
 
-Test individual components:
-
-```bash
-# Test database operations
-python database.py
-
-# Test face engine (requires webcam)
-python face_engine.py
-
-# Test recognition system
-python recognition.py
+# Individual tests
+python tests/test_system.py
+python tests/test_complete_system.py
 ```
 
 ## How It Works
@@ -148,6 +172,45 @@ verification_results(
 - Webcam
 - macOS/Linux/Windows
 - ~300MB for models
+
+## Project Structure
+
+```
+src/face_recognition/          # Main package
+├── __init__.py               # Package exports
+├── cli.py                    # CLI entry point
+├── database.py               # SQLite operations
+├── face_engine.py            # Face detection & embeddings
+├── recognition.py            # Recognition system
+├── online_verification.py    # Online verification
+└── configure.py              # Configuration management
+
+tests/                        # Test suite
+docs/                         # Documentation
+config/                       # Configuration templates
+```
+
+See [docs/STRUCTURE.md](docs/STRUCTURE.md) for detailed documentation.
+
+## Development
+
+### Setup Development Environment
+```bash
+make setup-dev
+```
+
+### Code Quality
+```bash
+make lint      # Check code quality
+make format    # Format code
+make clean     # Clean temporary files
+```
+
+### Building Package
+```bash
+make build     # Build distribution
+make check     # Verify package
+```
 
 ## Next Steps
 

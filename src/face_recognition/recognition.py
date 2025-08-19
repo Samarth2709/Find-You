@@ -6,10 +6,10 @@ Handles registration, recognition, and verification workflows.
 import numpy as np
 import logging
 from typing import Tuple, Optional
-from database import FaceDatabase
-from face_engine import FaceEngine
-from online_verification import OnlineVerification
-from configure import ConfigurationManager
+from .database import FaceDatabase
+from .face_engine import FaceEngine
+from .online_verification import OnlineVerification
+from .configure import ConfigurationManager
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

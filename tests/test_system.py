@@ -4,10 +4,14 @@ Tests face detection, registration, and recognition functionality.
 """
 
 import cv2
+import os
+import sys
 import numpy as np
-from face_engine import FaceEngine
-from database import FaceDatabase
-from recognition import FaceRecognitionSystem
+
+# Add src to path for imports
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from face_recognition import FaceEngine, FaceDatabase, FaceRecognitionSystem
 import os
 
 

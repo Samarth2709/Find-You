@@ -11,8 +11,8 @@ from io import BytesIO
 import logging
 from typing import List, Tuple, Optional, Dict, Any
 from dotenv import load_dotenv
-from face_engine import FaceEngine
-from database import FaceDatabase
+from .face_engine import FaceEngine
+from .database import FaceDatabase
 
 # Load environment variables
 load_dotenv()

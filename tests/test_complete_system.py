@@ -6,10 +6,16 @@ Tests all components and workflows.
 import os
 import subprocess
 import sys
-from face_engine import FaceEngine
-from database import FaceDatabase
-from recognition import FaceRecognitionSystem
-from online_verification import OnlineVerification
+
+# Add src to path for imports
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from face_recognition import (
+    FaceEngine, 
+    FaceDatabase, 
+    FaceRecognitionSystem, 
+    OnlineVerification
+)
 
 
 def test_cli_commands():

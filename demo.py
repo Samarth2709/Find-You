@@ -4,8 +4,13 @@ This demonstrates registration and recognition without online verification.
 """
 
 import os
-from recognition import FaceRecognitionSystem
-from configure import main as configure_main
+import sys
+
+# Add src to path for imports
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
+from face_recognition import FaceRecognitionSystem
+from face_recognition.configure import main as configure_main
 
 
 def main():
