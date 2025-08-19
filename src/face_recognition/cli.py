@@ -44,8 +44,8 @@ Examples:
     parser.add_argument(
         '--db', 
         type=str, 
-        default='faces.db',
-        help='Database file path (default: faces.db)'
+        default='data/faces.db',
+        help='Database file path (default: data/faces.db)'
     )
     
     parser.add_argument(

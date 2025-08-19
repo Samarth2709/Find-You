@@ -8,7 +8,7 @@ This document describes the organized structure of the Face Recognition System c
 Facial Detector/
 ├── README.md                      # Main documentation
 ├── setup.py                       # Package installation script
-├── requirements.txt                # Python dependencies
+├── Makefile                       # Development workflow
 ├── .gitignore                     # Git ignore rules
 ├── app.py                         # Main CLI application (legacy)
 ├── demo.py                        # Interactive demo
@@ -24,16 +24,21 @@ Facial Detector/
 │       ├── online_verification.py # SerpAPI identity verification
 │       └── configure.py          # Configuration management
 │
+├── config/                        # Configuration files
+│   ├── requirements.txt          # Python dependencies
+│   ├── config.json               # User settings (auto-generated)
+│   └── env_example.txt           # Environment variables template
+│
+├── data/                          # Data storage (auto-created)
+│   └── faces.db                  # SQLite database (auto-generated)
+│
 ├── tests/                         # Test suite
 │   ├── test_system.py            # Core functionality tests
 │   └── test_complete_system.py   # End-to-end tests
 │
-├── docs/                          # Documentation
-│   ├── Project.md                # Original project specification
-│   └── STRUCTURE.md              # This file
-│
-└── config/                        # Configuration templates
-    └── env_example.txt           # Environment variables template
+└── docs/                          # Documentation
+    ├── Project.md                # Original project specification
+    └── STRUCTURE.md              # This file
 ```
 
 ## Package Structure
@@ -75,7 +80,14 @@ The main package containing all facial recognition functionality.
 ### Configuration
 
 #### `config/`
+- **`requirements.txt`** - Python dependencies
+- **`config.json`** - User settings (auto-generated, ignored by git)
 - **`env_example.txt`** - Template for environment variables
+
+### Data Storage
+
+#### `data/`
+- **`faces.db`** - Main SQLite database (auto-generated, ignored by git)
 
 ## Import Structure
 
@@ -134,9 +146,10 @@ All dependencies are managed in `requirements.txt`:
 ## Configuration Management
 
 ### Configuration Files
-- **`config.json`** - User settings (auto-generated, ignored by git)
+- **`config/config.json`** - User settings (auto-generated, ignored by git)
 - **`.env`** - Environment variables (ignored by git)
 - **`config/env_example.txt`** - Template for environment setup
+- **`config/requirements.txt`** - Python dependencies
 
 ### Settings Categories
 1. **Camera Settings** - Device selection, resolution
@@ -148,8 +161,8 @@ All dependencies are managed in `requirements.txt`:
 ## Data Storage
 
 ### Local Storage
-- **`faces.db`** - SQLite database (ignored by git)
-- **`config.json`** - User configuration (ignored by git)
+- **`data/faces.db`** - Main SQLite database (ignored by git)
+- **`config/config.json`** - User configuration (ignored by git)
 - **`.env`** - Environment variables (ignored by git)
 
 ### Database Schema

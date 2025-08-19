@@ -27,9 +27,11 @@ help:
 
 # Installation
 install:
+	pip install -r config/requirements.txt
 	pip install .
 
 install-dev:
+	pip install -r config/requirements.txt
 	pip install -e .
 	pip install pytest black flake8 mypy
 
@@ -54,7 +56,7 @@ clean:
 	find . -type f -name "*.pyc" -delete
 	find . -type d -name "__pycache__" -delete
 	find . -type f -name "*.log" -delete
-	rm -f *.db config.json .env
+	rm -f data/*.db config/config.json .env
 
 # Usage
 run:

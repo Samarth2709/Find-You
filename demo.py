@@ -18,8 +18,8 @@ def main():
     print("🔐 Welcome to Face Recognition System")
     print("====================================")
     
-    # Initialize system
-    system = FaceRecognitionSystem(db_path="demo_faces.db", recognition_threshold=0.65)
+    # Initialize system (will use data/faces.db from config)
+    system = FaceRecognitionSystem()
     
     while True:
         print("\n📋 What would you like to do?")
@@ -109,7 +109,7 @@ def main():
             system.close()
             configure_main()
             # Reinitialize system with new config
-            system = FaceRecognitionSystem(db_path="demo_faces.db")
+            system = FaceRecognitionSystem()
             print("\n✅ Configuration updated!")
         
         elif choice == '5':
@@ -123,7 +123,7 @@ def main():
     system.close()
     
     print("\n👋 Thanks for using Face Recognition System!")
-    print("💾 Your data is saved in 'demo_faces.db'.")
+    print("💾 Your data is saved in 'data/faces.db'.")
 
 
 if __name__ == "__main__":

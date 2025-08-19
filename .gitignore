@@ -1,4 +1,5 @@
 # Database files
+data/
 *.db
 *.sqlite
 *.sqlite3
@@ -19,7 +20,7 @@ env.bak/
 venv.bak/
 
 # Configuration files (user-specific)
-config.json
+config/config.json
 
 # IDE files
 .vscode/

@@ -37,7 +37,7 @@ A privacy-conscious facial recognition system that uses state-of-the-art deep le
 ### Quick Start
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+pip install -r config/requirements.txt
 
 # Development installation
 make install-dev
@@ -177,7 +177,7 @@ verification_results(
 
 ```
 src/face_recognition/          # Main package
-├── __init__.py               # Package exports
+├── __init__.py               # Package exports  
 ├── cli.py                    # CLI entry point
 ├── database.py               # SQLite operations
 ├── face_engine.py            # Face detection & embeddings
@@ -185,9 +185,16 @@ src/face_recognition/          # Main package
 ├── online_verification.py    # Online verification
 └── configure.py              # Configuration management
 
+config/                       # Configuration files
+├── requirements.txt          # Dependencies
+├── config.json               # User settings (auto-generated)
+└── env_example.txt           # Environment template
+
+data/                         # Data storage
+└── faces.db                  # Database (auto-generated)
+
 tests/                        # Test suite
 docs/                         # Documentation
-config/                       # Configuration templates
 ```
 
 See [docs/STRUCTURE.md](docs/STRUCTURE.md) for detailed documentation.

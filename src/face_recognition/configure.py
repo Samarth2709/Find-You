@@ -33,7 +33,7 @@ class FaceRecognitionConfig:
     recognition_frames: int = 1
     
     # Database settings
-    database_path: str = "faces.db"
+    database_path: str = "data/faces.db"
     
     # Model settings
     model_name: str = "buffalo_l"
@@ -52,12 +52,22 @@ class FaceRecognitionConfig:
 class ConfigurationManager:
     """Manages configuration settings for the facial recognition system."""
     
-    def __init__(self, config_file: str = "config.json"):
+    def __init__(self, config_file: str = "config/config.json"):
         self.config_file = config_file
         self.config = self.load_config()
+        
+        # Ensure data directory exists
+        import os
+        os.makedirs("data", exist_ok=True)
     
     def load_config(self) -> FaceRecognitionConfig:
         """Load configuration from file or create default."""
+        # Ensure config directory exists
+        import os
+        config_dir = os.path.dirname(self.config_file)
+        if config_dir:  # Only create directory if there is one
+            os.makedirs(config_dir, exist_ok=True)
+        
         if os.path.exists(self.config_file):
             try:
                 with open(self.config_file, 'r') as f:
