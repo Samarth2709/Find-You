@@ -1,0 +1,2 @@
+BING_IMAGE_SEARCH_KEY=your_api_key_here
+BING_IMAGE_SEARCH_ENDPOINT=https://api.bing.microsoft.com/v7.0/images/search
