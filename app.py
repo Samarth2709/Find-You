@@ -7,6 +7,7 @@ Implements the complete workflow as described in the project specification.
 import argparse
 import sys
 from recognition import FaceRecognitionSystem
+from configure import main as configure_main
 
 
 def main():
@@ -23,13 +24,14 @@ Examples:
   python app.py check-online "John Doe"  # Verify a user online
   python app.py list                     # List all users
   python app.py delete "John Doe"        # Delete a user
+  python app.py config                   # Configure settings
         """
     )
     
     parser.add_argument(
         'command', 
         nargs='?', 
-        choices=['register', 'recognize', 'check-online', 'list', 'delete'],
+        choices=['register', 'recognize', 'check-online', 'list', 'delete', 'config'],
         help='Command to execute (default: run full workflow)'
     )
     
@@ -121,17 +123,24 @@ Examples:
                 print("Name is required for deletion")
                 return 1
         
+        elif args.command == 'config':
+            # Open configuration interface
+            system.close()  # Close current system first
+            configure_main()
+            return 0
+        
         else:
-            # Default: Full workflow (recognize or register + online check)
-            print("=== Facial Recognition System ===")
-            print("Position your face in front of the camera...")
+            # Default: Simple face scan workflow
+            print("🔐 Face Recognition System")
+            print("=========================")
+            print("📷 Look at your camera to get started...")
             
             name = system.complete_workflow(perform_online_check=not args.no_online)
             
             if name:
-                print(f"\n✓ Session complete for: {name}")
+                print(f"\n✅ Welcome, {name}!")
             else:
-                print("\n✗ Session ended without recognition or registration")
+                print("\n❌ No face detected or session cancelled")
                 return 1
     
     except KeyboardInterrupt:

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 class FaceEngine:
-    def __init__(self, model_name: str = 'buffalo_l'):
+    def __init__(self, model_name: str = 'buffalo_l', detection_size: tuple = (640, 640)):
         """Initialize InsightFace model for detection and embedding."""
         try:
             # Initialize face analysis app
@@ -24,8 +24,9 @@ class FaceEngine:
                 name=model_name,
                 providers=['CPUExecutionProvider']  # Use CPU for compatibility
             )
-            self.app.prepare(ctx_id=0, det_size=(640, 640))
-            logger.info(f"Face engine initialized with model: {model_name}")
+            self.app.prepare(ctx_id=0, det_size=detection_size)
+            self.detection_size = detection_size
+            logger.info(f"Face engine initialized with model: {model_name}, detection size: {detection_size}")
         except Exception as e:
             logger.error(f"Error initializing face engine: {e}")
             raise
@@ -96,7 +97,9 @@ class FaceEngine:
         return float(np.dot(emb1, emb2))
     
     def capture_frames_from_webcam(self, n_frames: int = 3, 
-                                  camera_index: int = 0) -> List[np.ndarray]:
+                                  camera_index: int = 0,
+                                  camera_width: int = 640,
+                                  camera_height: int = 480) -> List[np.ndarray]:
         """
         Capture multiple frames from webcam.
         
@@ -114,8 +117,8 @@ class FaceEngine:
             return []
         
         # Set camera properties for better quality
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, camera_width)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, camera_height)
         
         frames = []
         frame_count = 0
@@ -172,7 +175,10 @@ class FaceEngine:
         logger.info(f"Captured {len(frames)} frames")
         return frames
     
-    def get_embedding_from_webcam(self, n_frames: int = 3) -> Optional[np.ndarray]:
+    def get_embedding_from_webcam(self, n_frames: int = 3, 
+                                 camera_index: int = 0,
+                                 camera_width: int = 640,
+                                 camera_height: int = 480) -> Optional[np.ndarray]:
         """
         Capture frames from webcam and compute average embedding.
         
@@ -182,7 +188,7 @@ class FaceEngine:
         Returns:
             Averaged and normalized embedding or None if failed
         """
-        frames = self.capture_frames_from_webcam(n_frames)
+        frames = self.capture_frames_from_webcam(n_frames, camera_index, camera_width, camera_height)
         
         if not frames:
             return None

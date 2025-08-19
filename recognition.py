@@ -9,25 +9,42 @@ from typing import Tuple, Optional
 from database import FaceDatabase
 from face_engine import FaceEngine
 from online_verification import OnlineVerification
+from configure import ConfigurationManager
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
 class FaceRecognitionSystem:
-    def __init__(self, db_path: str = "faces.db", recognition_threshold: float = 0.65):
+    def __init__(self, db_path: str = None, recognition_threshold: float = None, config_file: str = "config.json"):
         """
         Initialize face recognition system.
         
         Args:
-            db_path: Path to SQLite database
-            recognition_threshold: Minimum similarity for recognition
+            db_path: Path to SQLite database (overrides config)
+            recognition_threshold: Minimum similarity for recognition (overrides config)
+            config_file: Path to configuration file
         """
-        self.db = FaceDatabase(db_path)
-        self.engine = FaceEngine()
-        self.online_verifier = OnlineVerification()
-        self.recognition_threshold = recognition_threshold
-        logger.info(f"Recognition system initialized with threshold: {recognition_threshold}")
+        # Load configuration
+        self.config_manager = ConfigurationManager(config_file)
+        self.config = self.config_manager.config
+        
+        # Override with parameters if provided
+        if db_path is not None:
+            self.config.database_path = db_path
+        if recognition_threshold is not None:
+            self.config.recognition_threshold = recognition_threshold
+        
+        # Initialize components with config
+        self.db = FaceDatabase(self.config.database_path)
+        self.engine = FaceEngine(
+            model_name=self.config.model_name,
+            detection_size=self.config.detection_size
+        )
+        self.online_verifier = OnlineVerification(self.config.verification_threshold)
+        
+        logger.info(f"Recognition system initialized with threshold: {self.config.recognition_threshold}")
+        logger.info(f"Using camera {self.config.camera_index} at {self.config.camera_width}x{self.config.camera_height}")
     
     def recognize_local(self, embedding: np.ndarray) -> Tuple[Optional[str], float]:
         """
@@ -57,12 +74,12 @@ class FaceRecognitionSystem:
         
         logger.info(f"Best match: {best_name} with similarity {best_similarity:.3f}")
         
-        if best_similarity >= self.recognition_threshold:
+        if best_similarity >= self.config.recognition_threshold:
             return best_name, best_similarity
         else:
             return None, best_similarity
     
-    def register_user(self, full_name: str, n_frames: int = 5) -> bool:
+    def register_user(self, full_name: str, n_frames: int = None) -> bool:
         """
         Register a new user by capturing face frames.
         
@@ -81,8 +98,17 @@ class FaceRecognitionSystem:
             print("Registration cancelled")
             return False
         
-        # Capture face embedding
-        embedding = self.engine.get_embedding_from_webcam(n_frames)
+        # Use config value if not specified
+        if n_frames is None:
+            n_frames = self.config.registration_frames
+        
+        # Capture face embedding with config settings
+        embedding = self.engine.get_embedding_from_webcam(
+            n_frames, 
+            self.config.camera_index,
+            self.config.camera_width,
+            self.config.camera_height
+        )
         
         if embedding is None:
             print("Failed to capture face embedding")
@@ -109,7 +135,12 @@ class FaceRecognitionSystem:
             Tuple of (name, similarity_score) or (None, -1) if not recognized
         """
         print("\nCapturing face for recognition...")
-        embedding = self.engine.get_embedding_from_webcam(n_frames=1)
+        embedding = self.engine.get_embedding_from_webcam(
+            self.config.recognition_frames,
+            self.config.camera_index,
+            self.config.camera_width,
+            self.config.camera_height
+        )
         
         if embedding is None:
             print("Failed to capture face")
@@ -130,25 +161,29 @@ class FaceRecognitionSystem:
         name, similarity = self.recognize_from_webcam()
         
         if name is not None:
-            print(f"\nWelcome back, {name}! (confidence: {similarity:.3f})")
+            print(f"\n✅ Welcome back, {name}!")
+            print(f"   Confidence: {similarity:.1%}")
             return name
         else:
-            print(f"\nFace not recognized (best match: {similarity:.3f})")
+            print(f"\n🔍 I don't recognize you yet...")
+            print(f"   (Best match: {similarity:.1%}, need {self.config.recognition_threshold:.1%})")
             
-            # Show registered users
+            # Show registered users count
             users = self.db.list_users()
             if users:
-                print(f"Registered users: {', '.join(users)}")
+                print(f"   📊 {len(users)} user(s) already registered")
             
             # Offer registration
-            register = input("\nWould you like to register? [y/N]: ")
+            register = input("\n❓ Want to register your face? [y/N]: ")
             
             if register.lower().startswith('y'):
-                full_name = input("Enter your full name: ").strip()
+                full_name = input("📝 Enter your full name: ").strip()
                 
                 if full_name:
                     if self.register_user(full_name):
                         return full_name
+                else:
+                    print("❌ Name is required for registration")
             
             return None
     

@@ -5,103 +5,120 @@ This demonstrates registration and recognition without online verification.
 
 import os
 from recognition import FaceRecognitionSystem
+from configure import main as configure_main
 
 
 def main():
     """Run the facial recognition demo."""
-    print("=== Facial Recognition System Demo ===")
-    print("\nThis system:")
-    print("✓ Detects faces using RetinaFace")
-    print("✓ Generates 512-D embeddings using ArcFace")
-    print("✓ Stores embeddings locally in SQLite")
-    print("✓ Recognizes faces with cosine similarity")
+    print("🔐 Welcome to Face Recognition System")
+    print("====================================")
     
     # Initialize system
     system = FaceRecognitionSystem(db_path="demo_faces.db", recognition_threshold=0.65)
     
     while True:
-        print("\n--- Options ---")
-        print("1. Register new face")
-        print("2. Recognize face") 
-        print("3. Interactive recognition (auto-register if unknown)")
-        print("4. Online identity verification")
-        print("5. Complete workflow (recognize + verify online)")
-        print("6. List registered users")
-        print("7. Delete user")
-        print("8. Exit")
+        print("\n📋 What would you like to do?")
+        print()
+        print("1. 👤 Scan my face (recognize or register)")
+        print("2. 🌐 Verify identity online") 
+        print("3. 📝 Manage users")
+        print("4. ⚙️  Configure settings")
+        print("5. 🚪 Exit")
+        print()
         
-        choice = input("\nSelect option: ").strip()
+        choice = input("Choose option (1-5): ").strip()
         
         if choice == '1':
-            # Register new user
-            full_name = input("Enter full name: ").strip()
-            if full_name:
-                print("\nPosition your face in front of the camera.")
-                print("The system will capture 5 frames.")
-                success = system.register_user(full_name, n_frames=5)
-                if success:
-                    print(f"\n✓ Successfully registered {full_name}")
-                else:
-                    print("\n✗ Registration failed")
+            # Smart face scan - handles both recognition and registration
+            print("\n📷 Look at your camera...")
+            print("The system will recognize you or help you register if you're new.")
+            
+            name = system.interactive_recognition()
+            if name:
+                # Ask if they want online verification
+                print(f"\n✅ Ready, {name}!")
+                verify = input("🌐 Want to verify your identity online? [y/N]: ")
+                if verify.lower().startswith('y'):
+                    system.verify_online(name)
+            else:
+                print("\n❌ Session cancelled")
         
         elif choice == '2':
-            # Recognize face
-            print("\nPosition your face in front of the camera.")
-            name, similarity = system.recognize_from_webcam()
+            # Online verification only
+            users = system.db.list_users()
+            if not users:
+                print("\n❌ No users registered yet. Please scan your face first (option 1).")
+                continue
+                
+            print("\n👥 Select user to verify:")
+            for i, name in enumerate(users, 1):
+                print(f"  {i}. {name}")
             
-            if name:
-                print(f"\n✓ Recognized: {name}")
-                print(f"  Confidence: {similarity:.3f}")
-            else:
-                print(f"\n✗ Face not recognized")
-                print(f"  Best match similarity: {similarity:.3f}")
-                print("  (Threshold: 0.65)")
+            try:
+                user_choice = int(input(f"\nChoose user (1-{len(users)}): ")) - 1
+                if 0 <= user_choice < len(users):
+                    system.verify_online(users[user_choice])
+                else:
+                    print("❌ Invalid choice")
+            except ValueError:
+                print("❌ Please enter a number")
         
         elif choice == '3':
-            # Interactive recognition
-            recognized_name = system.interactive_recognition()
-            if recognized_name:
-                print(f"\n✓ Session complete for: {recognized_name}")
+            # User management submenu
+            print("\n📝 User Management")
+            print("1. 📋 List all users")
+            print("2. 🗑️  Delete a user")
+            print("3. ⬅️  Back to main menu")
+            
+            mgmt_choice = input("\nChoose option (1-3): ").strip()
+            
+            if mgmt_choice == '1':
+                system.list_users()
+                
+            elif mgmt_choice == '2':
+                users = system.db.list_users()
+                if not users:
+                    print("\n❌ No users to delete")
+                    continue
+                    
+                print("\n👥 Select user to delete:")
+                for i, name in enumerate(users, 1):
+                    print(f"  {i}. {name}")
+                
+                try:
+                    user_choice = int(input(f"\nChoose user (1-{len(users)}): ")) - 1
+                    if 0 <= user_choice < len(users):
+                        name = users[user_choice]
+                        confirm = input(f"⚠️  Really delete '{name}'? [y/N]: ")
+                        if confirm.lower().startswith('y'):
+                            system.delete_user(name)
+                            print(f"✅ Deleted {name}")
+                    else:
+                        print("❌ Invalid choice")
+                except ValueError:
+                    print("❌ Please enter a number")
         
         elif choice == '4':
-            # Online identity verification
-            system.list_users()
-            name = input("\nEnter name to verify online: ").strip()
-            if name:
-                system.verify_online(name)
+            # Configuration
+            print("\n⚙️  Opening configuration...")
+            system.close()
+            configure_main()
+            # Reinitialize system with new config
+            system = FaceRecognitionSystem(db_path="demo_faces.db")
+            print("\n✅ Configuration updated!")
         
         elif choice == '5':
-            # Complete workflow
-            print("\nRunning complete workflow...")
-            name = system.complete_workflow()
-            if name:
-                print(f"\n✓ Complete workflow finished for: {name}")
-        
-        elif choice == '6':
-            # List users
-            system.list_users()
-        
-        elif choice == '7':
-            # Delete user
-            system.list_users()
-            name = input("\nEnter name to delete: ").strip()
-            if name:
-                confirm = input(f"Delete '{name}'? [y/N]: ")
-                if confirm.lower().startswith('y'):
-                    system.delete_user(name)
-        
-        elif choice == '8':
             # Exit
             break
         
         else:
-            print("Invalid option. Please try again.")
+            print("❌ Invalid option. Please choose 1-5.")
     
     # Cleanup
     system.close()
     
-    print("\nDemo complete! Thank you for trying the facial recognition system.")
-    print("Your face data has been saved in 'demo_faces.db'.")
+    print("\n👋 Thanks for using Face Recognition System!")
+    print("💾 Your data is saved in 'demo_faces.db'.")
 
 
 if __name__ == "__main__":
