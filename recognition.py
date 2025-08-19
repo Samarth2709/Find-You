@@ -8,6 +8,7 @@ import logging
 from typing import Tuple, Optional
 from database import FaceDatabase
 from face_engine import FaceEngine
+from online_verification import OnlineVerification
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -24,6 +25,7 @@ class FaceRecognitionSystem:
         """
         self.db = FaceDatabase(db_path)
         self.engine = FaceEngine()
+        self.online_verifier = OnlineVerification()
         self.recognition_threshold = recognition_threshold
         logger.info(f"Recognition system initialized with threshold: {recognition_threshold}")
     
@@ -150,6 +152,52 @@ class FaceRecognitionSystem:
             
             return None
     
+    def verify_online(self, full_name: str) -> bool:
+        """
+        Perform online identity verification for a user.
+        
+        Args:
+            full_name: User's full name
+            
+        Returns:
+            True if verification successful
+        """
+        # Get user's template
+        user_embedding = self.db.get_template(full_name)
+        
+        if user_embedding is None:
+            print(f"User '{full_name}' not found in database")
+            return False
+        
+        # Perform online verification
+        verified, candidates = self.online_verifier.verify_identity(
+            full_name, user_embedding, self.db
+        )
+        
+        return verified
+    
+    def complete_workflow(self, perform_online_check: bool = True) -> Optional[str]:
+        """
+        Complete workflow: recognize or register, then optionally verify online.
+        
+        Args:
+            perform_online_check: Whether to perform online verification
+            
+        Returns:
+            Recognized or registered name, or None
+        """
+        # First, try to recognize
+        name = self.interactive_recognition()
+        
+        if name and perform_online_check:
+            print(f"\n--- Online Identity Verification ---")
+            verify = input(f"Verify '{name}' online? [y/N]: ")
+            
+            if verify.lower().startswith('y'):
+                self.verify_online(name)
+        
+        return name
+    
     def list_users(self):
         """List all registered users."""
         users = self.db.list_users()
@@ -171,6 +219,7 @@ class FaceRecognitionSystem:
     def close(self):
         """Clean up resources."""
         self.engine.cleanup()  # Clean up any OpenCV windows
+        self.online_verifier.cleanup()  # Clean up online verifier
         self.db.close()
 
 

@@ -152,7 +152,7 @@ verification_results(
 ## Next Steps
 
 The system is designed to be extended with:
-- Online identity verification (Bing Image Search API)
+- Online identity verification (SerpAPI Google Images)
 - Multi-factor authentication
 - Liveness detection
 - Cloud deployment

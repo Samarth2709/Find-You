@@ -24,9 +24,11 @@ def main():
         print("1. Register new face")
         print("2. Recognize face") 
         print("3. Interactive recognition (auto-register if unknown)")
-        print("4. List registered users")
-        print("5. Delete user")
-        print("6. Exit")
+        print("4. Online identity verification")
+        print("5. Complete workflow (recognize + verify online)")
+        print("6. List registered users")
+        print("7. Delete user")
+        print("8. Exit")
         
         choice = input("\nSelect option: ").strip()
         
@@ -62,10 +64,24 @@ def main():
                 print(f"\n✓ Session complete for: {recognized_name}")
         
         elif choice == '4':
+            # Online identity verification
+            system.list_users()
+            name = input("\nEnter name to verify online: ").strip()
+            if name:
+                system.verify_online(name)
+        
+        elif choice == '5':
+            # Complete workflow
+            print("\nRunning complete workflow...")
+            name = system.complete_workflow()
+            if name:
+                print(f"\n✓ Complete workflow finished for: {name}")
+        
+        elif choice == '6':
             # List users
             system.list_users()
         
-        elif choice == '5':
+        elif choice == '7':
             # Delete user
             system.list_users()
             name = input("\nEnter name to delete: ").strip()
@@ -74,7 +90,7 @@ def main():
                 if confirm.lower().startswith('y'):
                     system.delete_user(name)
         
-        elif choice == '6':
+        elif choice == '8':
             # Exit
             break
         
